@@ -1,0 +1,57 @@
+Sale Cancelled and Recorded | Transaction: TXN-0001
+
+===== UC13 FUNCTIONAL TEST RESULTS =====
+TC-01  | Normal sale (2 items) with discount and tax
+        Expected: Subtotal 320.00, discount 32.00, tax 14.40, total 302.40; stock Milk 48, Rice 7; receipt generated; 2 SALE movements
+        Actual:   Subtotal 320.00, discount 32.00, tax 14.40, total 302.40; stock Milk 48, Rice 7; receipt yes; 2 SALE movements
+        Result:   PASS
+TC-02  | Small sale below the discount threshold
+        Expected: Discount 0.00 (zero when no rule applies), total 5.25, Bread stock 2
+        Actual:   Discount 0.00, total 5.25, Bread stock 2
+        Result:   PASS
+TC-03  | Unrecognized item identifier (alt flow 2a)
+        Expected: Rejected, no line added
+        Actual:   Rejected: Unrecognized item: 999; lines = 0
+        Result:   PASS
+TC-04  | Quantity above stock rejected; quantity equal to stock accepted (alt flow 2b, boundary)
+        Expected: Qty 4 rejected; qty 3 accepted; sale completes; stock 0
+        Actual:   Qty 4 rejected; qty 3 accepted; sale completed; stock 0
+        Result:   PASS
+TC-05  | Zero and negative quantities (boundary)
+        Expected: Both rejected, no line added
+        Actual:   Zero rejected, negative rejected
+        Result:   PASS
+TC-06  | Cancel pending sale, UC17
+        Expected: Stock unchanged (50), no receipt, cancelled transaction recorded, no pending sale
+        Actual:   Stock 50, receipts 0, recorded transactions 1
+        Result:   PASS
+TC-07  | Confirm a sale with no lines (UC15 alt flow 1a)
+        Expected: Rejected, no receipt, sale still pending
+        Actual:   Rejected: No valid sale lines. Add at least one item.
+        Result:   PASS
+TC-08  | Stock changes before finalization (alt flow 5b)
+        Expected: Finalization rejected, stock stays 1, no receipt, no partial deduction, sale still pending
+        Actual:   Rejected, stock 1, receipts 0, SALE movements 0
+        Result:   PASS
+TC-09  | Same item added twice is merged; combined quantity checked against stock
+        Expected: Milk line quantity 5 (one line); Bread 2 + 2 rejected (stock 3)
+        Actual:   Lines 2, Milk quantity 5, second Bread addition rejected
+        Result:   PASS
+TC-10  | Shared inventory: stock added by UC04 is immediately available to UC13
+        Expected: Qty 8 rejected before adding goods; accepted after adding 10; final Bread stock 5
+        Actual:   Before rejected, after accepted, final stock 5
+        Result:   PASS
+TC-11  | Cancelling after the sale is completed (UC17 alt flow 1a)
+        Expected: Cancellation unavailable, stock stays 49
+        Actual:   Rejected, stock 49
+        Result:   PASS
+TC-12  | Invalid discount/tax policy (UC16 alt flow 2a)
+        Expected: Policy with a discount rate above 100% is rejected
+        Actual:   Rejected (IllegalArgumentException)
+        Result:   PASS
+TC-13  | Starting a new sale while one is pending
+        Expected: Rejected so the pending sale is not lost
+        Actual:   Rejected
+        Result:   PASS
+========================================
+Passed: 13  Failed: 0
